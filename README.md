@@ -11,17 +11,3 @@ Aplikasi latihan Tes Potensi Akademik (TPA) bergaya OTO Bappenas: 250 soal
 - Hasil per bagian, pembahasan, riwayat, dan ulangi soal yang salah
 
 Semua data latihan tersimpan di browser pengguna (localStorage); tidak ada server.
-
-## Menjalankan
-Buka `index.html` lewat server statis apa pun, misalnya:
-
-```bash
-python3 -m http.server 8000
-```
-
-Atau aktifkan **GitHub Pages**: Settings → Pages → Deploy from a branch → `main` / `(root)`.
-
-## Catatan
-Soal dan pembahasan berasal dari buku simulasi TPA OTO Bappenas dan hanya untuk
-keperluan latihan pribadi. Kunci soal Penalaran no. 58 di buku sumber tidak
-konsisten; aplikasi menampilkan catatan pada soal tersebut.
