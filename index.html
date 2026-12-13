@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latihan TPA OTO Bappenas</title>
+<meta name="description" content="Aplikasi latihan Tes Potensi Akademik (TPA) gaya OTO Bappenas berisi 250 soal verbal, kuantitatif, dan penalaran dengan kunci serta pembahasan. Pengguna mengerjakan simulasi berwaktu per subtes atau per bagian, menandai soal ragu-ragu, lalu melihat skor dan pembahasan. Tampilan bersih bernuansa marun dengan navigasi nomor soal, mirip ujian CBT.">
+<meta name="color-scheme" content="light">
+<style>
+:root{
+  --bg:#f5f4f0; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e1dc;
+  --accent:#7a1f2b; --accent-soft:#f6e9eb; --ok:#1f7a4d; --ok-soft:#e5f4ec;
+  --bad:#b3261e; --bad-soft:#fbe9e7; --flag:#b7791f; --flag-soft:#fdf3e1;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+header.top h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.01em}
+header.top .sub{color:var(--muted);font-size:13px}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 8px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;color:var(--ink)}
+.btn:hover{border-color:#c9c6bf}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:#efede8;color:var(--muted)}
+.mode-card{display:flex;flex-direction:column;gap:10px}
+.mode-card .btn{align-self:flex-start}
+.sect-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* exam */
+.exam{display:grid;grid-template-columns:1fr 290px;gap:16px;align-items:start}
+@media (max-width:860px){.exam{grid-template-columns:1fr}}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.qhead .title{font-weight:700}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:18px;padding:4px 12px;border-radius:8px;background:#efede8}
+.timer.warn{background:var(--flag-soft);color:var(--flag)}
+.timer.danger{background:var(--bad-soft);color:var(--bad)}
+.qimg{display:block;max-width:100%;height:auto;margin:0 auto}
+.stim{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:14px;background:#fcfbf8}
+.stim summary{cursor:pointer;font-size:13px;color:var(--muted);margin-bottom:6px}
+.stim .qimg{max-height:60vh;overflow:auto}
+.stim .scroll{max-height:55vh;overflow:auto}
+.stext{max-height:58vh;overflow:auto;padding:4px 14px 6px;font:16px/1.7 Georgia,"Times New Roman",serif;color:#222;max-width:68ch;margin:0 auto}
+.stext p{margin:0 0 .8em;text-align:justify;hyphens:auto}
+.stext .sh{font:700 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin-bottom:.6em;text-align:left}
+.stext .src{font-size:13px;color:var(--muted);font-style:italic;text-align:left}
+.stext ol.rules{margin:0 0 .6em;padding-left:2em}
+.stext ol.rules li{margin:.2em 0}
+.stext ol.rules li::marker{content:"(" counter(list-item) ")  ";font-weight:600}
+.stext table.stbl{border-collapse:collapse;margin:6px 0 4px;font:16px/1 -apple-system,BlinkMacSystemFont,sans-serif}
+.stext table.stbl td{border:1.5px solid #333;padding:7px 14px;text-align:center;min-width:44px}
+.answers{display:flex;gap:10px;margin-top:18px;justify-content:center;flex-wrap:wrap}
+.ans{width:56px;height:56px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700}
+.ans:hover{border-color:var(--accent)}
+.ans.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.ans.key{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.ans.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.nav{display:flex;gap:10px;margin-top:18px}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-height:52vh;overflow:auto;padding:2px}
+.pcell{height:30px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:12px;font-variant-numeric:tabular-nums;padding:0}
+.pcell.ans-d{background:#dedad2;border-color:#cfcac0}
+.pcell.flag{background:var(--flag-soft);border-color:var(--flag);color:var(--flag)}
+.pcell.cur{outline:2px solid var(--accent);outline-offset:1px}
+.pcell.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.pcell.no{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.pcell.skip{background:#fff;border-style:dashed}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:4px}
+.flagbtn.on{background:var(--flag-soft);border-color:var(--flag);color:var(--flag)}
+.exp{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.note{font-size:13px;background:var(--flag-soft);border:1px solid #f0d9a8;color:#7a5512;border-radius:8px;padding:8px 10px;margin-top:10px}
+.big{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.bar{height:8px;background:#efede8;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--accent)}
+.kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.hidden{display:none!important}
+.zoomwrap{overflow:auto}
+.modal-bg{position:fixed;inset:0;background:rgba(20,18,16,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.modal{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal p{margin:0 0 16px;white-space:pre-line}
+.btn:focus-visible,.ans:focus-visible,.pcell:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">TPA</div>
+    <div>
+      <h1>Latihan TPA OTO Bappenas</h1>
+      <div class="sub">Simulasi 250 soal: verbal, kuantitatif, penalaran, lengkap dengan kunci dan pembahasan</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn ghost hidden" id="homeBtn">← Beranda</button>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+const D = window.TPA_DATA;
+const ORDER = ["verbal", "numerik", "penalaran"];
+const SECTIONS = {
+  verbal: [["Sinonim",1,20],["Antonim",21,40],["Analogi",41,60],["Pengelompokan Kata",61,80],["Pemahaman Wacana",81,90]],
+  numerik: [["Deret / Pola Bilangan",1,20],["Matematika Berpola",21,40],["Aritmetika & Aljabar",41,60],["Soal Cerita",61,100]],
+  penalaran: [["Penalaran Logis",1,20],["Penalaran Analitis",21,40],["Penalaran Gambar",41,60]],
+};
+const NOTES = {
+  "penalaran-58": "Catatan: di buku sumber, teks pembahasan soal ini menyebut gambar (c), tetapi kuncinya tertulis A. Periksa gambarnya sendiri sebelum memakai kunci ini.",
+};
+const LETTERS = ["A","B","C","D","E"];
+const LS_STATE = "tpa.session.v1", LS_HIST = "tpa.history.v1", LS_WRONG = "tpa.wrong.v1";
+const $app = document.getElementById("app");
+const homeBtn = document.getElementById("homeBtn");
+let S = null;          // current session
+let tick = null;
+
+const qOf = (sub, n) => D.subtests[sub].questions[n - 1];
+const keyOf = it => `${it.sub}-${it.n}`;
+const sectName = (sub, n) => (SECTIONS[sub].find(s => n >= s[1] && n <= s[2]) || [""])[0];
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const src = name => (D.images && D.images[name]) || ("img/" + name);
+const stimHTML = (st, lazy) => st.html ? `<div class="stext">${st.html}</div>` : `<div class="scroll"><img class="qimg" ${lazy ? 'loading="lazy"' : ""} src="${src(st.img)}" alt="Bacaan"></div>`;
+function ask(msg, okLabel = "Ya", infoOnly = false) {
+  return new Promise(res => {
+    const bg = document.createElement("div"); bg.className = "modal-bg";
+    bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><p></p><div class="row" style="justify-content:flex-end">${infoOnly ? "" : '<button class="btn" data-r="0">Batal</button>'}<button class="btn primary" data-r="1"></button></div></div>`;
+    bg.querySelector("p").textContent = msg; bg.querySelector('[data-r="1"]').textContent = okLabel;
+    const done = v => { bg.remove(); document.removeEventListener("keydown", kd, true); res(v); };
+    const kd = e => { if (e.key === "Escape") { e.stopPropagation(); done(false); } else if (e.key === "Enter") { e.stopPropagation(); e.preventDefault(); done(true); } else e.stopPropagation(); };
+    bg.addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) done(b.dataset.r === "1"); else if (e.target === bg && !infoOnly) done(false); });
+    document.addEventListener("keydown", kd, true);
+    document.body.appendChild(bg); bg.querySelector('[data-r="1"]').focus();
+  });
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- session building ---------- */
+function makeSession(title, blocks, opts = {}) {
+  // blocks: [{sub, nums:[...], minutes|null}]
+  return {
+    title, created: Date.now(), timed: opts.timed !== false, practice: !!opts.practice,
+    blocks: blocks.map(b => ({ sub: b.sub, label: b.label || D.subtests[b.sub].title,
+      items: b.nums.map(n => ({ sub: b.sub, n, a: null, f: false })),
+      limit: opts.timed === false ? null : (b.minutes ?? null) * 60, used: 0, done: false })),
+    bi: 0, qi: 0, finished: false, shuffle: !!opts.shuffle,
+  };
+}
+const range = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- home ---------- */
+function home() {
+  stopTick(); homeBtn.classList.add("hidden");
+  const saved = load(LS_STATE, null);
+  const hist = load(LS_HIST, []);
+  const wrong = load(LS_WRONG, {});
+  const wrongCount = Object.values(wrong).filter(Boolean).length;
+  $app.innerHTML = `
+  ${saved && !saved.finished ? `<div class="card" style="margin-bottom:16px;border-color:var(--accent)">
+     <div class="row"><div><h3 style="margin:0">Lanjutkan: ${esc(saved.title)}</h3>
+     <div class="muted small">Tersimpan otomatis. Waktu berhenti saat aplikasi ditutup.</div></div><div class="spacer"></div>
+     <button class="btn" id="discard">Buang</button><button class="btn primary" id="resume">Lanjutkan</button></div></div>` : ""}
+  <div class="grid g3">
+    <div class="card mode-card">
+      <h2>Simulasi penuh</h2>
+      <div class="muted small">250 soal dalam 3 subtes berurutan, dengan waktu terpisah:<br>Verbal 90 soal · 90 mnt<br>Kuantitatif 100 soal · 90 mnt<br>Penalaran 60 soal · 50 mnt</div>
+      <button class="btn primary" data-go="full">Mulai simulasi (3 jam 50 mnt)</button>
+    </div>
+    ${ORDER.map(s => { const t = D.subtests[s]; return `
+    <div class="card mode-card">
+      <h2>${esc(t.title)}</h2>
+      <div class="muted small">${t.questions.length} soal · ${t.minutes} menit</div>
+      <div class="sect-list">${SECTIONS[s].map((x, i) => `<button class="btn small" data-sect="${s}:${i}" title="Latihan bagian ini">${esc(x[0])} <span class="muted">(${x[2]-x[1]+1})</span></button>`).join("")}</div>
+      <div class="row"><button class="btn primary" data-go="${s}">Mulai subtes</button></div>
+    </div>`; }).join("")}
+    <div class="card mode-card">
+      <h2>Ulangi soal yang salah</h2>
+      <div class="muted small">Soal yang terakhir kali Anda jawab salah atau lewati. Saat ini: <b>${wrongCount}</b> soal.</div>
+      <button class="btn primary" data-go="wrong" ${wrongCount ? "" : "disabled"}>Latih ulang</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row"><h3 style="margin:0">Pengaturan latihan per bagian</h3></div>
+    <div class="row" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="optTimed" checked> Pakai waktu (proporsional, sekitar 1 menit per soal; kuantitatif 0,9 menit; penalaran 0,83 menit)</label>
+      <label class="chk"><input type="checkbox" id="optShuffle"> Acak urutan soal</label>
+      <label class="chk"><input type="checkbox" id="optPractice"> Mode belajar (kunci dan pembahasan langsung muncul setelah menjawab)</label>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row"><h3 style="margin:0">Riwayat</h3><div class="spacer"></div>${hist.length ? `<button class="btn small" id="clearHist">Hapus riwayat</button>` : ""}</div>
+    ${hist.length ? `<table><thead><tr><th>Tanggal</th><th>Latihan</th><th class="num">Benar</th><th class="num">Skor %</th><th class="num">Waktu</th></tr></thead><tbody>
+      ${hist.slice().reverse().slice(0, 15).map(h => `<tr><td>${new Date(h.t).toLocaleString("id-ID",{dateStyle:"medium",timeStyle:"short"})}</td><td>${esc(h.title)}</td><td class="num">${h.ok}/${h.total}</td><td class="num">${Math.round(100*h.ok/h.total)}%</td><td class="num">${fmt(h.used)}</td></tr>`).join("")}
+      </tbody></table>` : `<div class="muted small">Belum ada latihan yang selesai.</div>`}
+  </div>
+  <p class="muted small" style="margin-top:16px">Pintasan saat ujian: <span class="kbd">A</span>–<span class="kbd">E</span> atau <span class="kbd">1</span>–<span class="kbd">5</span> untuk menjawab, <span class="kbd">←</span> <span class="kbd">→</span> untuk pindah soal, <span class="kbd">R</span> untuk menandai ragu-ragu.
+  Skor di aplikasi ini berupa persentase jawaban benar, bukan skala resmi 200–800 dari OTO Bappenas.</p>`;
+
+  const opt = () => ({ timed: document.getElementById("optTimed").checked, shuffle: document.getElementById("optShuffle").checked, practice: document.getElementById("optPractice").checked });
+  $app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+    const g = b.dataset.go;
+    if (g === "full") start(makeSession("Simulasi penuh TPA", ORDER.map(s => ({ sub: s, nums: range(1, D.subtests[s].questions.length), minutes: D.subtests[s].minutes }))));
+    else if (g === "wrong") {
+      const w = load(LS_WRONG, {}); const o = opt();
+      const blocks = ORDER.map(s => ({ sub: s, nums: Object.keys(w).filter(k => w[k] && k.startsWith(s + "-")).map(k => +k.split("-")[1]).sort((a,b)=>a-b) })).filter(b => b.nums.length);
+      blocks.forEach(b => { if (o.shuffle) b.nums = shuffled(b.nums); b.minutes = Math.ceil(b.nums.length * D.subtests[b.sub].minutes / D.subtests[b.sub].questions.length); });
+      start(makeSession("Ulangi soal salah", blocks, o));
+    } else { const o = opt(); start(makeSession(D.subtests[g].title, [{ sub: g, nums: o.shuffle ? shuffled(range(1, D.subtests[g].questions.length)) : range(1, D.subtests[g].questions.length), minutes: D.subtests[g].minutes }], o)); }
+  });
+  $app.querySelectorAll("[data-sect]").forEach(b => b.onclick = () => {
+    const [s, i] = b.dataset.sect.split(":"); const [name, a, z] = SECTIONS[s][+i]; const o = opt();
+    let nums = range(a, z); if (o.shuffle) nums = shuffled(nums);
+    const minutes = Math.ceil(nums.length * D.subtests[s].minutes / D.subtests[s].questions.length);
+    start(makeSession(`${D.subtests[s].title}: ${name}`, [{ sub: s, label: name, nums, minutes }], o));
+  });
+  const r = document.getElementById("resume"); if (r) r.onclick = () => { S = saved; homeBtn.classList.remove("hidden"); exam(); };
+  const dd = document.getElementById("discard"); if (dd) dd.onclick = async () => { if (await ask("Buang sesi yang belum selesai?", "Buang")) { try { localStorage.removeItem(LS_STATE); } catch {} home(); } };
+  const ch = document.getElementById("clearHist"); if (ch) ch.onclick = async () => { if (await ask("Hapus semua riwayat latihan?", "Hapus")) { try { localStorage.removeItem(LS_HIST); } catch {} home(); } };
+}
+
+/* ---------- exam ---------- */
+function start(sess) { S = sess; save(LS_STATE, S); homeBtn.classList.remove("hidden"); exam(); }
+function stopTick() { if (tick) clearInterval(tick); tick = null; }
+const B = () => S.blocks[S.bi];
+const remaining = () => B().limit == null ? null : B().limit - B().used;
+
+function exam() {
+  stopTick();
+  const blk = B(), it = blk.items[S.qi], q = qOf(it.sub, it.n);
+  const stim = q.stim ? D.stimuli[q.stim] : null;
+  const answered = blk.items.filter(x => x.a).length;
+  const showKey = S.practice && it.a;
+  const note = NOTES[keyOf(it)];
+  $app.innerHTML = `
+  <div class="exam">
+    <div class="card">
+      <div class="qhead">
+        <div><div class="title">${esc(blk.label)} · Soal ${S.qi + 1} dari ${blk.items.length}</div>
+        <div class="muted small">${esc(D.subtests[it.sub].title)} · ${esc(sectName(it.sub, it.n))} · nomor asli ${it.n}${S.blocks.length > 1 ? ` · Subtes ${S.bi + 1}/${S.blocks.length}` : ""}</div></div>
+        <div class="spacer"></div>
+        <div class="timer" id="timer">${blk.limit == null ? "Tanpa waktu" : fmt(remaining())}</div>
+      </div>
+      ${stim ? `<details class="stim" open><summary>Bacaan / data untuk soal ini (klik untuk menyembunyikan)</summary>${stimHTML(stim)}</details>` : ""}
+      <div class="zoomwrap"><img class="qimg" id="qimg" src="${src(q.img)}" width="${Math.round(q.size[0] * 0.92)}" alt="Soal ${it.n}"></div>
+      <div class="answers">${LETTERS.map(L => {
+        let c = "ans"; if (it.a === L) c += " sel";
+        if (showKey) { if (L === q.ans) c = "ans key"; else if (it.a === L) c = "ans wrong"; }
+        return `<button class="${c}" data-a="${L}">${L}</button>`; }).join("")}</div>
+      ${showKey ? `<div class="exp"><div class="row"><b style="color:${it.a === q.ans ? "var(--ok)" : "var(--bad)"}">${it.a === q.ans ? "Benar" : "Belum tepat"}</b><span class="muted">Kunci: ${q.ans}</span></div>
+        <img class="qimg" src="${src(q.exp)}" width="${Math.round(q.expSize[0]*0.92)}" alt="Pembahasan">${note ? `<div class="note">${esc(note)}</div>` : ""}</div>` : ""}
+      <div class="nav">
+        <button class="btn" id="prev" ${S.qi === 0 ? "disabled" : ""}>← Sebelumnya</button>
+        <button class="btn flagbtn ${it.f ? "on" : ""}" id="flag">${it.f ? "★ Ragu-ragu" : "☆ Tandai ragu"}</button>
+        <button class="btn" id="clear" ${it.a ? "" : "disabled"}>Kosongkan</button>
+        <div class="spacer"></div>
+        ${S.qi < blk.items.length - 1 ? `<button class="btn primary" id="next">Berikutnya →</button>` : `<button class="btn primary" id="submit">${S.bi < S.blocks.length - 1 ? "Selesai subtes ini" : "Selesai & lihat hasil"}</button>`}
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><b>Navigasi soal</b><div class="spacer"></div><span class="pill">${answered}/${blk.items.length} dijawab</span></div>
+      <div class="bar" style="margin:10px 0"><span style="width:${100*answered/blk.items.length}%"></span></div>
+      <div class="palette">${blk.items.map((x, i) => {
+        let c = "pcell"; if (x.a) c += " ans-d"; if (x.f) c += " flag"; if (i === S.qi) c += " cur";
+        if (S.practice && x.a) c = "pcell " + (x.a === qOf(x.sub, x.n).ans ? "ok" : "no") + (i === S.qi ? " cur" : "");
+        return `<button class="${c}" data-i="${i}">${i + 1}</button>`; }).join("")}</div>
+      <div class="legend"><span><i style="background:#dedad2"></i>dijawab</span><span><i style="background:var(--flag-soft);border-color:var(--flag)"></i>ragu-ragu</span><span><i></i>belum</span></div>
+      <button class="btn" style="width:100%;margin-top:14px" id="submit2">${S.bi < S.blocks.length - 1 ? "Selesai subtes ini" : "Selesai & lihat hasil"}</button>
+    </div>
+  </div>`;
+
+  $app.querySelectorAll(".ans").forEach(b => b.onclick = () => answer(b.dataset.a));
+  $app.querySelectorAll(".pcell").forEach(b => b.onclick = () => go(+b.dataset.i));
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  on("prev", () => go(S.qi - 1)); on("next", () => go(S.qi + 1));
+  on("flag", () => { it.f = !it.f; persist(); exam(); });
+  on("clear", () => { it.a = null; persist(); exam(); });
+  on("submit", confirmSubmit); on("submit2", confirmSubmit);
+
+  if (blk.limit != null) {
+    let last = Date.now();
+    const draw = () => { const el = document.getElementById("timer"); if (!el) return; const r = remaining();
+      el.textContent = fmt(r); el.className = "timer" + (r <= 60 ? " danger" : r <= 300 ? " warn" : ""); };
+    draw();
+    tick = setInterval(() => { const now = Date.now(); blk.used += (now - last) / 1000; last = now; draw();
+      if (Math.round(blk.used) % 5 === 0) persist();
+      if (remaining() <= 0) { stopTick(); finishBlock(); ask("Waktu subtes ini habis. Jawaban Anda sudah disimpan.", "OK", true); } }, 500);
+  } else {
+    let last = Date.now();
+    tick = setInterval(() => { const now = Date.now(); blk.used += (now - last) / 1000; last = now; }, 1000);
+  }
+}
+function persist() { save(LS_STATE, S); }
+function answer(L) {
+  const it = B().items[S.qi];
+  if (S.practice && it.a) return; // locked after reveal in study mode
+  it.a = L; persist();
+  if (!S.practice && S.qi < B().items.length - 1) setTimeout(() => go(S.qi + 1), 140); else exam();
+}
+function go(i) { if (i < 0 || i >= B().items.length) return; S.qi = i; persist(); exam(); window.scrollTo({top: 0}); }
+async function confirmSubmit() {
+  const blk = B(); const left = blk.items.filter(x => !x.a).length, fl = blk.items.filter(x => x.f).length;
+  let msg = S.bi < S.blocks.length - 1 ? "Akhiri subtes ini dan lanjut ke subtes berikutnya? Anda tidak bisa kembali ke subtes ini." : "Akhiri latihan dan lihat hasil?";
+  if (left) msg += `\n\n${left} soal belum dijawab.`; if (fl) msg += `\n${fl} soal ditandai ragu-ragu.`;
+  if (await ask(msg, S.bi < S.blocks.length - 1 ? "Lanjut" : "Lihat hasil")) finishBlock();
+}
+function finishBlock() {
+  stopTick(); B().done = true;
+  if (S.bi < S.blocks.length - 1) { S.bi++; S.qi = 0; persist(); exam(); return; }
+  S.finished = true; save(LS_STATE, S);
+  // record
+  const all = S.blocks.flatMap(b => b.items);
+  const ok = all.filter(x => x.a === qOf(x.sub, x.n).ans).length;
+  const hist = load(LS_HIST, []); hist.push({ t: Date.now(), title: S.title, ok, total: all.length, used: S.blocks.reduce((a, b) => a + b.used, 0) }); save(LS_HIST, hist);
+  const w = load(LS_WRONG, {}); all.forEach(x => { w[keyOf(x)] = x.a !== qOf(x.sub, x.n).ans; }); save(LS_WRONG, w);
+  results(S);
+}
+
+/* ---------- results ---------- */
+function results(sess, filter = "all") {
+  stopTick(); homeBtn.classList.remove("hidden");
+  const all = sess.blocks.flatMap(b => b.items);
+  const isOk = x => x.a === qOf(x.sub, x.n).ans;
+  const ok = all.filter(isOk).length, skip = all.filter(x => !x.a).length;
+  const pct = Math.round(100 * ok / all.length);
+  // per section
+  const rows = [];
+  sess.blocks.forEach(b => {
+    const bySec = {};
+    b.items.forEach(x => { const s = sectName(x.sub, x.n); (bySec[s] ||= []).push(x); });
+    rows.push({ head: true, name: b.label + (b.label !== D.subtests[b.sub].title ? "" : ""), ok: b.items.filter(isOk).length, total: b.items.length, used: b.used, limit: b.limit });
+    if (Object.keys(bySec).length > 1) Object.entries(bySec).forEach(([s, xs]) => rows.push({ name: s, ok: xs.filter(isOk).length, total: xs.length }));
+  });
+  const list = all.map((x, i) => ({ x, i })).filter(({ x }) => filter === "all" || (filter === "wrong" && !isOk(x)) || (filter === "flag" && x.f));
+  $app.innerHTML = `
+  <div class="grid" style="grid-template-columns:280px 1fr;align-items:start">
+    <div class="card">
+      <div class="muted small">${esc(sess.title)}</div>
+      <div class="big" style="margin:8px 0">${pct}%</div>
+      <div>${ok} benar dari ${all.length} soal</div>
+      <div class="muted small">${all.length - ok - skip} salah · ${skip} tidak dijawab</div>
+      <div class="bar" style="margin-top:12px"><span style="width:${pct}%"></span></div>
+      <p class="muted small" style="margin-top:12px">Persentase benar. Skor resmi OTO Bappenas memakai skala 200–800 dengan konversi yang tidak dipublikasikan, jadi angka ini hanya untuk memantau kemajuan.</p>
+      <button class="btn primary" style="width:100%" id="again">Kembali ke beranda</button>
+    </div>
+    <div class="card">
+      <h3>Rincian per bagian</h3>
+      <table><thead><tr><th>Bagian</th><th class="num">Benar</th><th class="num">%</th><th class="num">Waktu</th></tr></thead><tbody>
+      ${rows.map(r => `<tr style="${r.head ? "font-weight:700;background:#faf9f6" : ""}"><td>${r.head ? "" : "&nbsp;&nbsp;"}${esc(r.name)}</td><td class="num">${r.ok}/${r.total}</td><td class="num">${Math.round(100*r.ok/r.total)}%</td><td class="num">${r.head ? fmt(r.used) + (r.limit ? " / " + fmt(r.limit) : "") : ""}</td></tr>`).join("")}
+      </tbody></table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div class="row"><h3 style="margin:0">Pembahasan</h3><div class="spacer"></div>
+      <button class="btn small ${filter==="all"?"primary":""}" data-f="all">Semua (${all.length})</button>
+      <button class="btn small ${filter==="wrong"?"primary":""}" data-f="wrong">Salah / kosong (${all.length - ok})</button>
+      <button class="btn small ${filter==="flag"?"primary":""}" data-f="flag">Ragu-ragu (${all.filter(x=>x.f).length})</button></div>
+    <div id="review"></div>
+  </div>`;
+  document.getElementById("again").onclick = () => { try { localStorage.removeItem(LS_STATE); } catch {} home(); };
+  $app.querySelectorAll("[data-f]").forEach(b => b.onclick = () => results(sess, b.dataset.f));
+  const rv = document.getElementById("review");
+  rv.innerHTML = list.length ? list.map(({ x }) => { const q = qOf(x.sub, x.n); const good = isOk(x); const note = NOTES[keyOf(x)];
+    return `<details style="border-top:1px solid var(--line);padding:10px 0">
+      <summary class="row" style="cursor:pointer;list-style:none">
+        <span class="pill" style="background:${good ? "var(--ok-soft)" : "var(--bad-soft)"};color:${good ? "var(--ok)" : "var(--bad)"}">${good ? "✓" : x.a ? "✗" : "–"}</span>
+        <b>${esc(D.subtests[x.sub].title.replace("Tes Kemampuan ", ""))} no. ${x.n}</b><span class="muted small">${esc(sectName(x.sub, x.n))}</span>
+        <div class="spacer"></div><span class="small">Jawaban Anda: <b>${x.a || "—"}</b> · Kunci: <b>${q.ans}</b>${x.f ? " · ★" : ""}</span></summary>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:10px">
+        <div>${q.stim ? `<details class="stim"><summary>Lihat bacaan/data</summary>${stimHTML(D.stimuli[q.stim], true)}</details>` : ""}<img class="qimg" loading="lazy" src="${src(q.img)}" width="${Math.round(q.size[0]*0.8)}" alt="Soal"></div>
+        <div><img class="qimg" loading="lazy" src="${src(q.exp)}" width="${Math.round(q.expSize[0]*0.8)}" alt="Pembahasan">${note ? `<div class="note">${esc(note)}</div>` : ""}</div>
+      </div></details>`; }).join("") : `<p class="muted">Tidak ada soal di filter ini.</p>`;
+}
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  if (!S || S.finished || !document.getElementById("qimg") || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toUpperCase();
+  if (LETTERS.includes(k)) answer(k);
+  else if ("12345".includes(e.key) && e.key.length === 1) answer(LETTERS[+e.key - 1]);
+  else if (e.key === "ArrowRight") go(S.qi + 1);
+  else if (e.key === "ArrowLeft") go(S.qi - 1);
+  else if (k === "R") { B().items[S.qi].f = !B().items[S.qi].f; persist(); exam(); }
+});
+homeBtn.onclick = () => { if (S && !S.finished) persist(); home(); };
+window.addEventListener("beforeunload", () => { if (S && !S.finished) persist(); });
+home();
+})();
+</script>
+</body>
+</html>
